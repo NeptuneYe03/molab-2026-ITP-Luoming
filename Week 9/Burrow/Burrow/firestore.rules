@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/notes/{noteId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['id', 'text', 'hasPhoto', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['id', 'text', 'link', 'hasPhoto', 'createdAt'])
+        && request.resource.data.id == noteId
+        && request.resource.data.text is string
+        && request.resource.data.hasPhoto is bool
+        && request.resource.data.createdAt is timestamp
+        && (!('link' in request.resource.data) || request.resource.data.link is string);
+    }
+  }
+}
