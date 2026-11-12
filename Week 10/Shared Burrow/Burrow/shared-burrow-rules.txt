@@ -1,0 +1,24 @@
+    match /sharedBurrows/week10/notes/{noteId} {
+      function isMember() {
+        return request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/sharedBurrows/week10).data.memberUIDs;
+      }
+
+      function isValidNote() {
+        let note = request.resource.data;
+        return note.keys().hasAll(['id', 'authorUID', 'text', 'hasPhoto', 'createdAt'])
+          && note.keys().hasOnly(['id', 'authorUID', 'text', 'link', 'hasPhoto', 'createdAt'])
+          && note.id == noteId
+          && note.authorUID == request.auth.uid
+          && note.text is string
+          && note.hasPhoto == false
+          && note.createdAt is timestamp
+          && (!('link' in note) || (note.link is string && note.link.matches('^[Hh][Tt][Tt][Pp][Ss]?://.+')))
+          && (note.text.size() > 0 || 'link' in note);
+      }
+
+      allow read: if isMember();
+      allow create: if isMember() && isValidNote();
+      allow update: if isMember() && resource.data.authorUID == request.auth.uid
+        && request.resource.data == resource.data;
+    }
