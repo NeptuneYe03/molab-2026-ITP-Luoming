@@ -4,5 +4,7 @@
 <dict>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<false/>
+	<key>NSCameraReactionEffectGesturesEnabledDefault</key>
+	<false/>
 </dict>
 </plist>
